@@ -129,4 +129,109 @@ Jalankan server lokal pada terminal pertama:
 python -m http.server 8000
 ```
 
-Pastikan server
+Pastikan server tetap berjalan, kemudian buka terminal kedua dan aktifkan virtual environment.
+
+Jalankan pengujian menggunakan perintah:
+
+```bash
+python -m pytest -v
+```
+
+PyTest akan menjalankan health check terlebih dahulu untuk memastikan halaman login dapat diakses sebelum Selenium melakukan pengujian.
+
+Jika berhasil, hasil pengujian akan menampilkan status `PASSED`.
+
+## 6. Konfigurasi Environment Staging
+
+Environment staging menggunakan GitHub Pages untuk menyediakan aplikasi web yang dapat diakses secara online oleh GitHub Actions.
+
+Konfigurasi dilakukan melalui tahapan berikut:
+
+1. Mengunggah aplikasi web ke repository GitHub.
+2. Mengaktifkan GitHub Pages melalui menu Settings.
+3. Memilih branch `main` dan folder root sebagai sumber deployment.
+4. Memastikan halaman aplikasi dapat diakses melalui URL GitHub Pages.
+5. Mengatur variabel environment melalui GitHub Repository Secrets.
+
+Variabel environment yang digunakan:
+- `STAGING_URL`: URL aplikasi staging.
+- `TEST_USER`: username pengujian.
+- `TEST_PASS`: password pengujian.
+
+Pada workflow GitHub Actions, variabel `HEADLESS` diatur menjadi `true` agar browser berjalan tanpa tampilan antarmuka.
+
+## 7. Proses Automation Testing
+
+Pengujian dilakukan melalui dua tahapan utama:
+
+### A. Health Check
+
+Health check menggunakan library Requests untuk mengirim HTTP GET request ke halaman login.
+
+Sistem memeriksa apakah aplikasi memberikan HTTP status code `200`. Jika aplikasi tidak dapat diakses, pengujian akan dihentikan sebelum Selenium dijalankan.
+
+### B. Login Testing
+
+Pengujian login menggunakan Selenium WebDriver dengan pendekatan Page Object Model (POM).
+
+Tahapan pengujian:
+1. Membuka halaman login.
+2. Mengisi username.
+3. Mengisi password.
+4. Menekan tombol login.
+5. Memastikan pengguna berhasil diarahkan ke halaman dashboard.
+
+Pengujian dinyatakan berhasil apabila URL browser mengandung `dashboard.html`.
+
+## 8. Integrasi GitHub Actions
+
+GitHub Actions digunakan untuk menjalankan automation testing secara otomatis setiap kali terdapat push atau pull request ke repository.
+
+Workflow disimpan pada:
+
+```text
+.github/workflows/test.yml
+```
+
+Tahapan workflow meliputi:
+1. Checkout repository.
+2. Menyiapkan Python.
+3. Menginstal dependensi.
+4. Membaca konfigurasi environment dari GitHub Secrets.
+5. Menjalankan pengujian menggunakan PyTest.
+
+Dengan integrasi ini, pengujian dapat dilakukan pada runner GitHub Actions tanpa harus menjalankan script secara manual di komputer lokal.
+
+## 9. Hasil Pengujian
+
+Pengujian telah dilakukan secara lokal dan melalui GitHub Actions.
+
+### A. Pengujian Lokal
+
+Hasil pengujian menggunakan perintah `python -m pytest -v`:
+
+```text
+tests/test_login.py::test_login_berhasil PASSED
+
+1 passed
+```
+
+### B. Pengujian GitHub Actions
+
+Hasil workflow Automation Test — Staging:
+
+```text
+tests/test_login.py::test_login_berhasil PASSED [100%]
+
+1 passed in 12.03s
+```
+
+Status workflow: **Completed successfully**.
+
+Hasil tersebut menunjukkan bahwa health check dan pengujian login berhasil dijalankan pada environment staging melalui GitHub Actions.
+
+## 10. Kesimpulan
+
+Implementasi automation testing berhasil dilakukan menggunakan Python, Selenium WebDriver, dan PyTest. Health check digunakan untuk memastikan aplikasi dapat diakses sebelum pengujian login dijalankan.
+
+Integrasi GitHub Actions juga berhasil diterapkan sehingga pengujian dapat berjalan secara otomatis pada environment staging. Berdasarkan hasil pengujian, diperoleh 1 test berhasil tanpa kegagalan.
