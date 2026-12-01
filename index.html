@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+</head>
+<body>
+    <h2>Halaman Login</h2>
+
+    <input type="text" id="username" placeholder="Username">
+    <br><br>
+
+    <input type="password" id="password" placeholder="Password">
+    <br><br>
+
+    <button class="btn-login" onclick="login()">Login</button>
+
+    <script>
+        function login() {
+            let username = document.getElementById("username").value;
+            let password = document.getElementById("password").value;
+
+            if (username === "admin" && password === "admin123") {
+                window.location.href = "dashboard.html";
+            } else {
+                alert("Username atau password salah");
+            }
+        }
+    </script>
+</body>
+</html>
